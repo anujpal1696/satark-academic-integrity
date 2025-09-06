@@ -1,7 +1,6 @@
 "use client"
 
 import type React from "react"
-
 import { useState } from "react"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
@@ -12,18 +11,22 @@ import { Chrome, Mail } from "lucide-react"
 import { useRouter, useSearchParams } from "next/navigation"
 
 export function RegisterForm() {
+  const router = useRouter()
+  const searchParams = useSearchParams()
+
+  // ✅ pick role from URL or fallback to student
+  const defaultRole = searchParams.get("role") || "student"
+
   const [formData, setFormData] = useState({
     name: "",
     email: "",
     password: "",
     confirmPassword: "",
-    role: "",
+    role: defaultRole, // ✅ role now initialized
     institution: "",
   })
+
   const [isLoading, setIsLoading] = useState(false)
-  const router = useRouter()
-  const searchParams = useSearchParams()
-  const defaultRole = searchParams.get("role") || ""
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault()
@@ -50,7 +53,11 @@ export function RegisterForm() {
     // Simulate OAuth registration
     setTimeout(() => {
       setIsLoading(false)
-      router.push("/student/dashboard")
+      if (defaultRole === "teacher") {
+        router.push("/teacher/dashboard")
+      } else {
+        router.push("/student/dashboard")
+      }
     }, 1500)
   }
 
@@ -116,7 +123,7 @@ export function RegisterForm() {
         <div className="space-y-2">
           <Label htmlFor="role">Role</Label>
           <Select
-            value={formData.role || defaultRole}
+            value={formData.role}
             onValueChange={(value) => setFormData({ ...formData, role: value })}
           >
             <SelectTrigger>
